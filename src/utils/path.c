@@ -24,12 +24,11 @@
 
 char *path_dirname(const char *path, char *out, size_t size)
 {
-    char *sep;
     int len;
 
     assert(path);
     assert(path != out);
-    sep = strrchr(path, '/');
+    const char *sep = strrchr(path, '/');
 #ifdef WIN32
     if (!sep) {
         sep = strrchr(path, '\\');
@@ -46,12 +45,11 @@ char *path_dirname(const char *path, char *out, size_t size)
 
 char *path_basename(const char *path, char *out, size_t size)
 {
-    char *sep;
     int len;
 
     assert(path);
     assert(path != out);
-    sep = strrchr(path, '/');
+    const char *sep = strrchr(path, '/');
 #ifdef WIN32
     if (!sep) {
         sep = strrchr(path, '\\');

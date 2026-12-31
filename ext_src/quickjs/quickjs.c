@@ -27259,21 +27259,30 @@ static char *js_default_module_normalize_name(JSContext *ctx,
     const char *r;
     int len;
 
+    char *working_base_name;
+    working_base_name = js_strdup(ctx, base_name);
+    if (!working_base_name) {
+        return NULL;
+    }
+
     if (name[0] != '.') {
         /* if no initial dot, the module name is not modified */
+        js_free(ctx, working_base_name);
         return js_strdup(ctx, name);
     }
 
-    p = strrchr(base_name, '/');
+    p = strrchr(working_base_name, '/');
     if (p)
-        len = p - base_name;
+        len = p - working_base_name;
     else
         len = 0;
 
     filename = js_malloc(ctx, len + strlen(name) + 1 + 1);
-    if (!filename)
+    if (!filename) {
+        js_free(ctx, working_base_name);
         return NULL;
-    memcpy(filename, base_name, len);
+    }
+    memcpy(filename, working_base_name, len);
     filename[len] = '\0';
 
     /* we only normalize the leading '..' or '.' */
@@ -27304,6 +27313,9 @@ static char *js_default_module_normalize_name(JSContext *ctx,
     if (filename[0] != '\0')
         strcat(filename, "/");
     strcat(filename, r);
+
+
+    js_free(ctx, working_base_name);
     //    printf("normalize: %s %s -> %s\n", base_name, name, filename);
     return filename;
 }
