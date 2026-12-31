@@ -2,11 +2,8 @@
 *.swp
 *~
 *.obj
-.sconsign.dblite
-/.sconf_temp
 /goxel
 /imgui.ini
-/config.log
 .DS_Store
 xcuserdata/
 /todo
@@ -14,3 +11,4 @@ xcuserdata/
 /compile_commands.json
 /TAGS
 /.cache
+build/

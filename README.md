@@ -1,50 +1,16 @@
 
-Goxel
-=====
+# GoxelCpp
 
-Version 0.15.1
+C++ version (WIP) of original and great: [Goxel](https://github.com/guillaumechereau/goxel) by Guillaume Chereau.
 
-By Guillaume Chereau <guillaume@noctua-software.com>
+Current code is still C99, using some gnu extensions, so it does not compile
+with msvc.
 
-[![Build Status](https://github.com/guillaumechereau/goxel/actions/workflows/ci.yml/badge.svg)](https://github.com/guillaumechereau/goxel/actions/workflows/ci.yml)
-[![DebianBadge](https://badges.debian.net/badges/debian/unstable/goxel/version.svg)](https://packages.debian.org/unstable/goxel)
+## Licence
 
-Official webpage: https://goxel.xyz
+Goxel is released under the GNU GPL3 licence.
 
-About
------
-
-You can use goxel to create voxel graphics (3D images formed of cubes).  It
-works on Linux, BSD, Windows and macOS.
-
-
-Download
---------
-
-The last release files can be downloaded from [there](
-https://github.com/guillaumechereau/goxel/releases/latest).
-
-Goxel is also available for [iOS](
-https://itunes.apple.com/us/app/goxel-3d-voxel-editor/id1259097826) and
-[Android](
-https://play.google.com/store/apps/details?id=com.noctuasoftware.goxel).
-
-
-![goxel screenshot 0](https://goxel.xyz/gallery/thibault-fisherman-house.jpg)
-Fisherman house, made with Goxel by
-[Thibault Simar](https://www.artstation.com/exm)
-
-
-Licence
--------
-
-Goxel is released under the GNU GPL3 licence.  If you want to use the code
-with a commercial project please contact me: I am willing to provide a
-version of the code under a commercial license.
-
-
-Features
---------
+## Features
 
 - 24 bits RGB colors.
 - Unlimited scene size.
@@ -55,9 +21,7 @@ Features
 - Export to obj, pyl, png, magica voxel, qubicle.
 - Ray tracing.
 
-
-Usage
------
+## Usage
 
 - Left click: apply selected tool operation.
 - Middle click: rotate the view.
@@ -66,57 +30,47 @@ Usage
 - Mouse wheel: zoom in and out.
 
 
-Building
---------
+## Building
 
-The building system uses scons.  You can compile in debug with 'scons', and in
-release with 'scons mode=release'.  On Windows, currently possible to build
-with [msys2](https://www.msys2.org/) or try prebuilt
-[goxel](https://packages.msys2.org/base/mingw-w64-goxel) package directly.
-The code is in C99, using some gnu extensions, so it does not compile
-with msvc.
+Current build system only supports linux and uses cmake:
 
-# Linux/BSD
+### Debug
 
-Install dependencies using your package manager.  On Debian/Ubuntu:
+Generate
+```
+cmake -S . -B build/debug -G Ninja \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+```
 
-    - scons
-    - pkg-config
-    - libglfw3-dev
-    - libgtk-3-dev
+Build
+```
+cmake --build build/debug
+```
 
-Then to build, run the command:
+Run
+```
+./build/debug/GoxelCpp
+```
 
-    make release
+### Release
 
-# Windows
+Generate
+```
+cmake -S . -B build/release -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+```
 
-You need to install msys2 mingw, and the following packages:
+Build
+```
+cmake --build build/release
+```
 
-    pacman -S mingw-w64-x86_64-gcc
-    pacman -S mingw-w64-x86_64-glfw
-    pacman -S mingw-w64-x86_64-libtre-git
-    pacman -S scons
-    pacman -S make
-
-Then to build:
-
-    make release
-
-
-Contributing
-------------
-
-In order for your contribution to Goxel to be accepted, you have to sign the
-[Goxel Contributor License Agreement (CLA)](doc/cla/sign-cla.md).  This is
-mostly to allow me to distribute the mobile branch goxel under a non GPL
-licence.
-
-Also, please read the [contributing document](CONTRIBUTING.md).
+Run
+```
+./build/release/GoxelCpp
+```
 
 
-Donations
----------
 
-I you feel like it, you can support the development of Goxel with a donation at
-the following bitcoin address: 1QCQeWTi6Xnh3UJbwhLMgSZQAypAouTVrY

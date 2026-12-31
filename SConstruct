@@ -15,9 +15,14 @@
 # You should have received a copy of the GNU General Public License along with
 # goxel.  If not, see <http://www.gnu.org/licenses/>.
 
+# Historical build configuration, retained as a migration reference.
+# Use CMakeLists.txt to build this fork.
+
 import glob
 import os
 import sys
+
+sys.exit("SCons build retired. Use CMake; this file is kept as a reference.")
 
 vars = Variables('settings.py')
 vars.AddVariables(
