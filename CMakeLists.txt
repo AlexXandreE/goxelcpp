@@ -5,6 +5,7 @@ project(GoxelCpp LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+
 if(WIN32)
 elseif(APPLE)
 elseif(UNIX)
@@ -21,6 +22,7 @@ include_directories(${PROJECT_SOURCE_DIR}/ext_src/stb)
 
 add_subdirectory(ext_src/xxhash)
 add_subdirectory(ext_src/meshoptimizer)
+add_subdirectory(ext_src/quickjs)
 
 set(YOCTO_APPS OFF CACHE BOOL "" FORCE)
 set(YOCTO_OPENGL OFF CACHE BOOL "" FORCE)
@@ -37,6 +39,14 @@ endforeach()
 add_executable(${PROJECT_NAME} 
     ${SOURCES}
     ext_src/nfd/nfd_gtk.cpp # TODO remove this to be cross platform
+)
+
+target_compile_options(${PROJECT_NAME} PRIVATE 
+    -Wall
+    -Werror
+)
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -include "${PROJECT_SOURCE_DIR}/src/config.h"
 )
 
 if(APPLE)
@@ -61,8 +71,11 @@ elseif(WIN32)
     # TODO
 endif()
 
-target_link_libraries(${PROJECT_NAME} PRIVATE meshoptimizer xxhash yocto)
-
-target_compile_options(${PROJECT_NAME} PRIVATE
-    -include "${PROJECT_SOURCE_DIR}/src/config.h"
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    meshoptimizer 
+    xxhash 
+    yocto
+    quickjs
 )
+
+
