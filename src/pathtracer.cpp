@@ -28,9 +28,9 @@
 
 #define STB_IMAGE_STATIC
 
-#include "../ext_src/yocto/yocto_bvh.h"
-#include "../ext_src/yocto/yocto_scene.h"
-#include "../ext_src/yocto/yocto_trace.h"
+#include <yocto/yocto_bvh.h>
+#include <yocto/yocto_scene.h>
+#include <yocto/yocto_trace.h>
 
 #pragma GCC diagnostic pop
 
