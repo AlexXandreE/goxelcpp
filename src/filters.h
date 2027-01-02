@@ -34,13 +34,14 @@ struct filter {
 };
 
 #define FILTER_REGISTER(id_, klass_, ...) \
-    static klass_ GOX_filter_##id_ = {\
-            .filter = { \
-                .action_id = "filter_open_" #id_, __VA_ARGS__ \
-            } \
-        }; \
+    static klass_ GOX_filter_##id_ = { \
+        .filter = { \
+            __VA_ARGS__ \
+        } \
+    }; \
     __attribute__((constructor)) \
     static void GOX_register_filter_##id_(void) { \
+        GOX_filter_##id_.filter.action_id = "filter_open_" #id_; \
         filter_register_(&GOX_filter_##id_.filter); \
     }
 

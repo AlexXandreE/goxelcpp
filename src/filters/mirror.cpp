@@ -16,21 +16,27 @@
  * goxel.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <array>
+#include <cstdint>
+#include <string_view>
+#include <vector>
+
+extern "C" {
 #include "goxel.h"
 #include "gui.h"
+}
 
-typedef struct {
+struct filter_mirror_t{
     filter_t filter;
-    bool current_only;
-} filter_mirror_t;
+    bool current_only{false};
+};
 
 static void volume_mirror(volume_t *volume, int axis, const int aabb[2][3])
 {
-    int pos[3];
-    int buffer_pos[3];
-    int volume_pos[3];
-    int size[3];
-    uint8_t *buffer;
+    std::array<int, 3> pos;
+    std::array<int, 3> buffer_pos;
+    std::array<int, 3> volume_pos;
+    std::array<int, 3> size;
     int i;
     size_t buffer_offset;
 
@@ -42,13 +48,13 @@ static void volume_mirror(volume_t *volume, int axis, const int aabb[2][3])
     size[1] = aabb[1][1] - aabb[0][1];
     size[2] = aabb[1][2] - aabb[0][2];
 
-    buffer = malloc(4 * size[0] * size[1] * size[2]);
+    std::vector<std::uint8_t> buffer(4 * size[0] * size[1] * size[2]);
 
     for (pos[0] = 0; pos[0] < size[0]; pos[0]++) {
         for (pos[1] = 0; pos[1] < size[1]; pos[1]++) {
             for (pos[2] = 0; pos[2] < size[2]; pos[2]++) {
-                memcpy(buffer_pos, pos, sizeof(pos));
-                memcpy(volume_pos, pos, sizeof(pos));
+                memcpy(buffer_pos.data(), pos.data(), sizeof(pos));
+                memcpy(volume_pos.data(), pos.data(), sizeof(pos));
 
                 for (i = 0; i < 3; i++) {
                     volume_pos[i] += aabb[0][i];
@@ -61,7 +67,7 @@ static void volume_mirror(volume_t *volume, int axis, const int aabb[2][3])
                     buffer_pos[1] * size[0] + buffer_pos[0]
                 );
 
-                volume_get_at(volume, NULL, volume_pos, &buffer[buffer_offset]);
+                volume_get_at(volume, nullptr, volume_pos.data(), &buffer[buffer_offset]);
             }
         }
     }
@@ -69,7 +75,7 @@ static void volume_mirror(volume_t *volume, int axis, const int aabb[2][3])
     for (pos[0] = 0; pos[0] < size[0]; pos[0]++) {
         for (pos[1] = 0; pos[1] < size[1]; pos[1]++) {
             for (pos[2] = 0; pos[2] < size[2]; pos[2]++) {
-                memcpy(volume_pos, pos, sizeof(pos));
+                memcpy(volume_pos.data(), pos.data(), sizeof(pos));
 
                 for (i = 0; i < 3; i++) {
                     volume_pos[i] += aabb[0][i];
@@ -80,25 +86,23 @@ static void volume_mirror(volume_t *volume, int axis, const int aabb[2][3])
                     pos[1] * size[0] + pos[0]
                 );
 
-                volume_set_at(volume, NULL, volume_pos, &buffer[buffer_offset]);
+                volume_set_at(volume, nullptr, volume_pos.data(), &buffer[buffer_offset]);
             }
         }
     }
-
-    free(buffer);
 }
 
 static int axis_selection_box()
 {
-    char buf[32];
-    static const char* AXIS_NAMES[] = {"X", "Y", "Z"};
-    int axis;
+    static constexpr std::array<const char*, 3> kAxisNames{
+        "Mirror X", "Mirror Y", "Mirror Z",
+    };
+
     int selected_axis = -1;
 
-    for (axis = 0; axis < 3; axis++) {
-        snprintf(buf, sizeof(buf), "Mirror %s", AXIS_NAMES[axis]);
+    for (int axis = 0; axis < 3; axis++) {
 
-        if (gui_button(buf, 1.0, 0)) {
+        if (gui_button(kAxisNames[axis], 1.0, 0)) {
             selected_axis = axis;
         }
     }
@@ -108,21 +112,21 @@ static int axis_selection_box()
 
 static int gui(filter_t *filter)
 {
-    filter_mirror_t *mirror_props = (filter_mirror_t*) filter;
+    auto* mirror_props = reinterpret_cast<filter_mirror_t*>(filter);
     int axis;
     float box[4][4] = {};
     int aabb[2][3];
     layer_t *layer;
 
     memcpy(box, goxel.image->selection_box, sizeof(box));
-    
+
     if (box_is_null(box))
         memcpy(box, goxel.image->active_layer->box, sizeof(box));
 
     if (box_is_null(box))
         memcpy(box, goxel.image->box, sizeof(box));
 
-    gui_group_begin(NULL);
+    gui_group_begin(nullptr);
     axis = axis_selection_box();
     gui_checkbox(
         "Current layer only",
@@ -156,6 +160,6 @@ static int gui(filter_t *filter)
 }
 
 FILTER_REGISTER(mirror, filter_mirror_t,
-    .name = N_("Mirror"),
     .gui_fn = gui,
+    .name = N_("Mirror"),
 )

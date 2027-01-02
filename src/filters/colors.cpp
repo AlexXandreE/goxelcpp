@@ -16,20 +16,26 @@
  * goxel.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+
+extern "C" {
 #include "goxel.h"
+#include "filters.h"
+}
+
+#include <array>
 
 /*
  * Filter to adjust the colors.
  */
 
-typedef struct {
+struct filter_colors_t{
     filter_t filter;
     volume_t *original;
     float hue;
     float lightness;
     float saturation;
     float contrast;
-} filter_colors_t;
+};
 
 static float mod(float x, float y)
 {
@@ -37,7 +43,7 @@ static float mod(float x, float y)
     return fmod(x, y);
 }
 
-static void hsl_to_srgb(const float hsl[3], uint8_t rgb[3])
+static void hsl_to_srgb(const float* hsl, uint8_t* rgb)
 {
     float r = 0, g = 0, b = 0, c, x, m;
     const float h = hsl[0] / 60, s = hsl[1], l = hsl[2];
@@ -55,7 +61,7 @@ static void hsl_to_srgb(const float hsl[3], uint8_t rgb[3])
     rgb[2] = (b + m) * 255;
 }
 
-static void srgb_to_hsl(const uint8_t rgb[3], float hsl[3])
+static void srgb_to_hsl(const uint8_t* rgb, float* hsl)
 {
     float h = 0, s, v, m, c, l;
     const float r = rgb[0] / 255.f, g = rgb[1] / 255.f, b = rgb[2] / 255.f;
@@ -81,22 +87,22 @@ static void srgb_to_hsl(const uint8_t rgb[3], float hsl[3])
 }
 
 // Contrast 0 => grey, 1 => original color.
-static void srgb_apply_contrast(uint8_t srgb[3], float contrast)
+static void srgb_apply_contrast(uint8_t* srgb, float contrast)
 {
-    float rgb[3];
+    std::array<float, 3> rgb;
     int i;
 
-    srgb8_to_rgb(srgb, rgb);
+    srgb8_to_rgb(srgb, rgb.data());
     for (i = 0; i < 3; i++) {
         rgb[i] = (rgb[i] - 0.5f) * contrast + 0.5f;
         rgb[i] = clamp(rgb[i], 0.0, 1.0);
     }
-    rgb_to_srgb8(rgb, srgb);
+    rgb_to_srgb8(rgb.data(), srgb);
 }
 
 static void on_open(filter_t *filter_)
 {
-    filter_colors_t *filter = (void*)filter_;
+    auto* filter = reinterpret_cast<filter_colors_t*>(filter_);
     filter->hue             = 0;
     filter->lightness       = 0;
     filter->saturation      = 0;
@@ -106,7 +112,7 @@ static void on_open(filter_t *filter_)
 
 static void on_close(filter_t *filter_)
 {
-    filter_colors_t *filter = (void*)filter_;
+    auto* filter = reinterpret_cast<filter_colors_t*>(filter_);
     volume_delete(filter->original);
     image_history_push(goxel.image);
 }
@@ -120,20 +126,20 @@ static void move_value(float *x, float v)
 
 static void apply_values(void *args, uint8_t color[4])
 {
-    filter_colors_t *filter = args;
-    float hsl[3];
+    auto* filter = static_cast<filter_colors_t*>(args);
+    std::array<float, 3> hsl;
 
-    srgb_to_hsl(color, hsl);
+    srgb_to_hsl(color, hsl.data());
     hsl[0] = mod(hsl[0] + filter->hue, 360);
     move_value(&hsl[1], filter->saturation / 100);
     move_value(&hsl[2], filter->lightness / 100);
-    hsl_to_srgb(hsl, color);
+    hsl_to_srgb(hsl.data(), color);
     srgb_apply_contrast(color, filter->contrast / 100 + 1);
 }
 
 static int gui(filter_t *filter_)
 {
-    filter_colors_t *filter = (void *)filter_;
+    auto* filter = reinterpret_cast<filter_colors_t*>(filter_);
     layer_t *layer = goxel.image->active_layer;
     float hue               = filter->hue;
     float lightness         = filter->lightness;
@@ -167,9 +173,11 @@ static int gui(filter_t *filter_)
     return 0;
 }
 
-FILTER_REGISTER(colors, filter_colors_t,
-    .name = N_("Adjust Colors"),
+FILTER_REGISTER(
+    colors,
+    filter_colors_t,
+    .gui_fn = gui,
     .on_open = on_open,
     .on_close = on_close,
-    .gui_fn = gui,
+    .name = N_("Adjust Colors"),
 )
