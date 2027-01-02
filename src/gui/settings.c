@@ -21,7 +21,7 @@
 
 #include "../ext_src/stb/stb_ds.h"
 
-#include "utils/ini.h"
+#include <ini.h>
 
 static int shortcut_callback(action_t *action, void *user)
 {

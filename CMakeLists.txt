@@ -20,6 +20,7 @@ add_subdirectory(ext_src/xxhash)
 add_subdirectory(ext_src/meshoptimizer)
 add_subdirectory(ext_src/quickjs)
 add_subdirectory(ext_src/json)
+add_subdirectory(ext_src/inih)
 add_subdirectory(ext_src/imgui)
 add_subdirectory(ext_src/imguizmo)
 
@@ -82,6 +83,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     quickjs
     json-parser
     json-builder
+    inih
     imgui
     imguizmo
 )
