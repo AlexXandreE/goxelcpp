@@ -19,9 +19,7 @@
 #ifndef JSON_H
 #define JSON_H
 
-#include "../../ext_src/json/json.h"
-#include "../../ext_src/json/json-builder.h"
-
+#include <json.h>
 #include <stdbool.h>
 
 // Some extra helper functions.

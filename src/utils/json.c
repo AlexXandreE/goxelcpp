@@ -18,11 +18,13 @@
 
 #include "json.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpointer-to-int-cast"
 
-#include "../../ext_src/json/json.c"
-#include "../../ext_src/json/json-builder.c"
+#include <json-builder.h>
 
 #pragma GCC diagnostic pop
 

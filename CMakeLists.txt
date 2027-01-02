@@ -5,7 +5,6 @@ project(GoxelCpp LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
 if(WIN32)
 elseif(APPLE)
 elseif(UNIX)
@@ -23,6 +22,7 @@ include_directories(${PROJECT_SOURCE_DIR}/ext_src/stb)
 add_subdirectory(ext_src/xxhash)
 add_subdirectory(ext_src/meshoptimizer)
 add_subdirectory(ext_src/quickjs)
+add_subdirectory(ext_src/json)
 
 set(YOCTO_APPS OFF CACHE BOOL "" FORCE)
 set(YOCTO_OPENGL OFF CACHE BOOL "" FORCE)
@@ -76,6 +76,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     xxhash 
     yocto
     quickjs
+    json-parser
+    json-builder
 )
 
 
