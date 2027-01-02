@@ -20,7 +20,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     CONFIG_VERSION=\"2021-03-27\" # use same config for now
 )
 
-target_include_directories(${PROJECT_NAME} PUBLIC
+target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 

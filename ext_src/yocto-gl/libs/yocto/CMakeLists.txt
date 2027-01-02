@@ -80,7 +80,7 @@ endif(YOCTO_CUDA)
 
 # warning flags
 if(APPLE)
-  target_compile_options(yocto PUBLIC -Wall -Wconversion -Wno-sign-conversion -Wno-implicit-float-conversion -Wno-unused-variable)
+    target_compile_options(yocto PRIVATE -Wall -Wconversion -Wno-sign-conversion -Wno-implicit-float-conversion -Wno-unused-variable)
 endif(APPLE)
 if(MSVC)
   target_compile_options(yocto PUBLIC /D_CRT_SECURE_NO_WARNINGS)
