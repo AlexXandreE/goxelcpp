@@ -63,9 +63,9 @@ bool gui_pan_scroll_behavior(int dir);
 #define IMGUI_DEFINE_MATH_OPERATORS
 // #define IMGUI_DISABLE_OBSOLETE_FUNCTIONS
 
-#include "../ext_src/imgui/imgui.h"
-#include "../ext_src/imgui/imgui_internal.h"
-#include "../ext_src/imgui/ImGuizmo.h"
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <ImGuizmo.h>
 
 #ifdef __clang__
 #pragma clang diagnostic pop

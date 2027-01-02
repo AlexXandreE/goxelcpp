@@ -14,15 +14,14 @@ file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_LIST_DIR}/src/*.cpp"
                           "${CMAKE_CURRENT_LIST_DIR}/src/*.c"
 )
 
-include_directories(${PROJECT_SOURCE_DIR}/src)
-include_directories(${PROJECT_SOURCE_DIR}/ext_src/uthash)
-include_directories(${PROJECT_SOURCE_DIR}/ext_src/nfd)
-include_directories(${PROJECT_SOURCE_DIR}/ext_src/stb)
+
 
 add_subdirectory(ext_src/xxhash)
 add_subdirectory(ext_src/meshoptimizer)
 add_subdirectory(ext_src/quickjs)
 add_subdirectory(ext_src/json)
+add_subdirectory(ext_src/imgui)
+add_subdirectory(ext_src/imguizmo)
 
 set(YOCTO_APPS OFF CACHE BOOL "" FORCE)
 set(YOCTO_OPENGL OFF CACHE BOOL "" FORCE)
@@ -40,6 +39,11 @@ add_executable(${PROJECT_NAME}
     ${SOURCES}
     ext_src/nfd/nfd_gtk.cpp # TODO remove this to be cross platform
 )
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/ext_src/uthash)
+target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/ext_src/nfd)
+target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/ext_src/stb)
 
 target_compile_options(${PROJECT_NAME} PRIVATE 
     -Wall
@@ -78,6 +82,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     quickjs
     json-parser
     json-builder
+    imgui
+    imguizmo
 )
 
 
